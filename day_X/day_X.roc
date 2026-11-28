@@ -12,7 +12,7 @@ main! = |_| {
 }
 
 solve_p1 : Str -> Str
-solve_p1 = |inp| inp |> Str.count_utf8_bytes |> U64.to_str
+solve_p1 = |inp| inp.count_utf8_bytes().to_str()
 
 solve_p2 : Str -> Str
-solve_p2 = |inp| inp |> Str.count_utf8_bytes |> U64.to_str
+solve_p2 = |inp| inp.count_utf8_bytes().to_str()
