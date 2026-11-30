@@ -1,5 +1,7 @@
 # TEMPLATE
 
+import Utils
+
 import "sample.txt" as sample : Str
 import "input.txt" as input : Str
 
