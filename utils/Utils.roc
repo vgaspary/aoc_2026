@@ -8,4 +8,7 @@ Utils :: [].{
 		},
 	)
 
+	product : a, a -> a where [a.times : a, a -> a]
+	product = |a, b| a * b
+
 }

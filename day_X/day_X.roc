@@ -1,6 +1,8 @@
-# TEMPLATE
+app [main!] {
+  utils: "../utils/main.roc",
+}
 
-import Utils
+import utils.Utils
 
 import "sample.txt" as sample : Str
 import "input.txt" as input : Str

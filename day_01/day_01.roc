@@ -1,6 +1,8 @@
-# TEMPLATE
+app [main!] {
+  utils: "../utils/main.roc",
+}
 
-import Utils
+import utils.Utils
 
 import "sample.txt" as sample : Str
 import "input.txt" as input : Str
@@ -16,8 +18,8 @@ main! = |_| {
 solve_p1 : Str -> Try(Str, _)
 solve_p1 = |inp|
 	inp
+		.trim()
 		.split_on("\n")
-		.drop_last(1)
 		.map_try(I32.from_str)?
 		.fold(
 			Dict.empty(),
@@ -30,15 +32,15 @@ solve_p1 = |inp|
 		.sort_by(|(_id, count)| count)
 		.take_last(3)
 		.map(|(id, _count)| id)
-		.fold(1, |acc, x| acc * x)
+		.fold(1, Utils.product)
 		.to_str()
 		|> Ok
 
 solve_p2 : Str -> Try(Str, _)
 solve_p2 = |inp|
 	inp
+		.trim()
 		.split_on("\n")
-		.drop_last(1)
 		.map_try(I32.from_str)?
 		.fold(
 			Dict.empty(),
@@ -51,6 +53,6 @@ solve_p2 = |inp|
 		.sort_by(|(_id, count)| count)
 		.take_first(3)
 		.map(|(id, _count)| id)
-		.fold(1, |acc, x| acc * x)
+		.fold(1, Utils.product)
 		.to_str()
 		|> Ok
