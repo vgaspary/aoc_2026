@@ -16,31 +16,27 @@ main! = |_| {
 }
 
 solve_p1 : Str -> Str
-solve_p1 = |inp| {
-	waypoints = inp
-		.trim()
-		.to_utf8()
-		.map(to_waypoint)
-	waypoints
-		.prepend(0)
-		.map2(waypoints, distance)
-		.fold(0, I32.plus)
-		.to_str()
-}
+solve_p1 = |inp| inp
+	.trim()
+	.to_utf8()
+	.map(to_waypoint)
+	.prepend(0)
+	|> Utils.windows2
+	.map(|(from, to)| distance(from, to))
+	.fold(0, I32.plus)
+	.to_str()
 
 solve_p2 : Str -> Str
-solve_p2 = |inp| {
-	waypoints = inp
-		.trim()
-		.to_utf8()
-		.map(to_waypoint)
-		.sort_by(|wp| (6 - wp) % 6)
-	waypoints
-		.prepend(0)
-		.map2(waypoints, distance)
-		.fold(0, I32.plus)
-		.to_str()
-}
+solve_p2 = |inp| inp
+	.trim()
+	.to_utf8()
+	.map(to_waypoint)
+  .sort_by(|wp| (6 - wp) % 6)
+	.prepend(0)
+	|> Utils.windows2
+	.map(|(from, to)| distance(from, to))
+	.fold(0, I32.plus)
+	.to_str()
 
 to_waypoint : U8 -> U8
 to_waypoint = |ch| match ch {
