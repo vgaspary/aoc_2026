@@ -1,5 +1,5 @@
 app [main!] {
-  utils: "../utils/main.roc",
+	utils: "../utils/main.roc",
 }
 
 import utils.Utils
