@@ -23,8 +23,8 @@ solve_p1 = |inp| {
 		.iter()
 		.map(
 			|sq_size|
-				Utils.cartesian_product((0..<mtx_size).iter().collect(), (0..<mtx_size).iter().collect())
-					.map(
+				Utils.cartesian_product((0..<mtx_size - sq_size).iter().collect(), (0..<mtx_size - sq_size).iter().collect())
+					.count_if(
 						|(row, col)| {
 							i0 = { row: row.to_i64_wrap(), col: col.to_i64_wrap() }
 							i1 = i0 + { row: 0, col: sq_size.to_i64_wrap() }
@@ -32,8 +32,7 @@ solve_p1 = |inp| {
 							i3 = i0 + { row: sq_size.to_i64_wrap(), col: sq_size.to_i64_wrap() }
 							[i0, i1, i2, i3].all(|idx| get(mtx, idx) == '#')
 						},
-					)
-					.count_if(|true| true),
+					),
 		)
 		.iter()
 		.sum()
@@ -44,40 +43,24 @@ solve_p2 : Str -> Str
 solve_p2 = |inp| {
 	mtx = inp |> parse
 	mtx_size = mtx.len()
-	(1..<mtx_size)
-		.iter()
-		.map(
-			|sq_size|
-				Utils.cartesian_product((0..<mtx_size).iter().collect(), (0..<mtx_size).iter().collect())
-					.map(
-						|(row, col)| {
-							i0 : Index2
-							i0 = { row: row.to_i64_wrap(), col: col.to_i64_wrap() }
-							i1 = i0 + { row: 0, col: sq_size.to_i64_wrap() }
-							i2 = i0 + { row: sq_size.to_i64_wrap(), col: sq_size.to_i64_wrap() }
-							i3 = i0 + { row: sq_size.to_i64_wrap(), col: 0 }
-							init_square : Square
-							init_square = [i0, i1, i2, i3]
-							Utils.generate(init_square, rotate)
-								.count_if(|sq_points| sq_points.all(|idx| get(mtx, idx) == '#'))
-						},
-					)
-					.iter()
-          .sum()
-		)
-		.iter()
-    .sum()
+	trees = Utils.cartesian_product((0..<mtx_size).iter().collect(), (0..<mtx_size).iter().collect())
+		.map(|(row, col)| { row: row.to_i64_wrap(), col: col.to_i64_wrap() })
+		.keep_if(|pos| get(mtx, pos) == '#')
+	Utils.cartesian_product(trees, trees)
+		.keep_if(|(t1, t2)| t1.row <= t2.row and t1.col < t2.col)
+		.keep_oks(diagonal_to_square)
+		.count_if(|sq| sq.all(|idx| get(mtx, idx) == '#'))
 		.to_str()
 }
 
-Index2 := { row : I64, col : I64 }.{
-	plus : Index2, Index2 -> Index2
+Pos := { row : I64, col : I64 }.{
+	plus : Pos, Pos -> Pos
 	plus = |l, r| { row: l.row + r.row, col: l.col + r.col }
 }
 
 Mtx : List(List(U8))
 
-Square : List(Index2)
+Square : List(Pos)
 
 rotate : Square -> Try(Square, [SquareMustHaveFourPoints, CantRotateAnyMore])
 rotate = |square| match square {
@@ -95,7 +78,7 @@ rotate = |square| match square {
 	_ => Err(SquareMustHaveFourPoints)
 }
 
-get : Mtx, Index2 -> U8
+get : Mtx, Pos -> U8
 get = |mtx, { row, col }| {
 	if row < 0 or col < 0 {
 		'.'
@@ -109,3 +92,15 @@ parse = |mtx| mtx
 	.trim()
 	.split_on("\n")
 	.map(|line| line.to_utf8())
+
+diagonal_to_square : (Pos, Pos) -> Try(List(Pos), [Impossible])
+diagonal_to_square = |(p0, p2)| {
+	dx = p2.row - p0.row
+	dy = p2.col - p0.col
+	if dx % 2 != dy % 2 {
+		return Err(Impossible)
+	}
+	p1 = p0 + { row: (dx - dy) / 2, col: (dx + dy) / 2 }
+	p3 = p0 + { row: (dx + dy) / 2, col: (dy - dx) / 2 }
+	[p0, p1, p2, p3] |> Ok
+}

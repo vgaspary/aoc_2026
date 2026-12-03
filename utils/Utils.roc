@@ -46,23 +46,35 @@ Utils :: [].{
 
 	expect cartesian_product([1, 2], ['a', 'b']) == [(1, 'a'), (1, 'b'), (2, 'a'), (2, 'b')]
 
-	generate : a, (a -> Try(a, [..])) -> List(a)
-	generate = |init, step| [init].concat(
-		match step(init) {
-			Err(_) => []
-			Ok(next_value) => generate(next_value, step)
-		},
-	)
+	generate : a, (a -> Try(a, [..])) -> Iter(a)
+	generate = |init, step|
+		Iter.custom(
+			Try.Ok(init),
+			Err(Unknown),
+			|state| state.map_ok(|cur| (cur, step(cur).map_err(|_| NoMore))),
+		)
 
 	expect {
-		iota_until_5 = |x| {
-			next = x + 1
-			if next >= 5 {
-				Err(TooFar)
-			} else {
-				Ok(next)
-			}
+		incr_until_5 = |x| match x + 1 {
+			5 => Err(TooFar)
+			n => Ok(n)
 		}
-		generate(0, iota_until_5) == [0, 1, 2, 3, 4]
+		generate(0, incr_until_5).collect() == [0, 1, 2, 3, 4]
 	}
+	expect generate(0, |x| Ok(x + 1)).take_first(5).collect() == [0, 1, 2, 3, 4]
+
+	count : Iter(_) -> U64
+	count = |iter| iter.fold(0, |c, _| c + 1)
+
+	expect (0..<10).iter() |> count == 10
+
+	sum : List(a) -> a where [a.plus : a, a -> a, a.default : () -> a]
+	sum = |list| {
+		Item : a
+		list.fold(Item.default(), |acc, item| acc + item)
+	}
+
+	expect sum([1, 2, 3]) == 6
+	expect sum([]) == 0
+
 }
