@@ -42,9 +42,16 @@ Utils :: [].{
 	expect windows([1, 2, 3, 4, 5, 6], 44) == []
 
 	cartesian_product : List(a), List(b) -> List((a, b))
-	cartesian_product = |it1, it2| it1.map(|item1| it2.map(|item2| (item1, item2))).join()
+	cartesian_product = |list1, list2| list1.map(|item1| list2.map(|item2| (item1, item2))).join()
 
 	expect cartesian_product([1, 2], ['a', 'b']) == [(1, 'a'), (1, 'b'), (2, 'a'), (2, 'b')]
+
+	cartesian_product3 : List(a), List(b), List(c) -> List((a, b, c))
+	cartesian_product3 = |list1, list2, list3| list1.map(
+		|item1| list2.map(
+			|item2| list3.map(|item3| (item1, item2, item3)),
+		).join(),
+	).join()
 
 	generate : a, (a -> Try(a, [..])) -> Iter(a)
 	generate = |init, step|
@@ -76,5 +83,24 @@ Utils :: [].{
 
 	expect sum([1, 2, 3]) == 6
 	expect sum([]) == 0
+
+	to_octal_str : I64 -> Str
+	to_octal_str = |n|
+		generate(
+			n,
+			|x| if x / 8 != 0 {
+				Ok(x / 8)
+			} else {
+				Err(Done)
+			},
+		)
+			.map(|x| x % 8)
+			.map(|d| d.to_u8_wrap() + '0')
+			|> List.from_iter
+			.rev()
+			|> Str.from_utf8
+			?? crash "Digits are ASCII characters"
+
+	expect to_octal_str(123) == "173"
 
 }
