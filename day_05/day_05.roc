@@ -10,8 +10,8 @@ import "input.txt" as input : Str
 main! = |_| {
 	echo!("Part 1, sample: ${solve_p1(sample)?}\n")
 	echo!("Part 1: ${solve_p1(input)?}\n")
-	# echo!("Part 2, sample: ${solve_p2(sample)?}\n")
-	# echo!("Part 2: ${solve_p2(input)?}\n")
+	echo!("Part 2, sample: ${solve_p2(sample)?}\n")
+	echo!("Part 2: ${solve_p2(input)?}\n")
 	Ok({})
 }
 
@@ -61,4 +61,30 @@ press = |state, button| match button {
 }
 
 solve_p2 : Str -> Try(Str, _)
-solve_p2 = |inp| inp.count_utf8_bytes().to_str() |> Ok
+solve_p2 = |inp| {
+	buttons =
+		inp
+			.trim()
+			.split_on(" ")
+			.map_try(parse_button)?
+	dfs(buttons, 0, Set.single(0))
+		.iter()
+		.sum()
+		.to_str()
+		|> Ok
+}
+
+dfs : List(Button), I64, Set(I64) -> Set(I64)
+dfs = |buttons, state, prev_states|
+	buttons
+		.fold(
+			prev_states,
+			|states, button| {
+				next_state = press(state, button)
+				if next_state > 9999 or states.contains(next_state) {
+					states
+				} else {
+					dfs(buttons, next_state, states.insert(next_state))
+				}
+			},
+		)
