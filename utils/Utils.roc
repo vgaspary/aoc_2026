@@ -61,6 +61,9 @@ Utils :: [].{
 			|state| state.map_ok(|cur| (cur, step(cur).map_err(|_| NoMore))),
 		)
 
+	iota : Iter(U64)
+	iota = generate(0, |x| Ok(x + 1))
+
 	expect {
 		incr_until_5 = |x| match x + 1 {
 			5 => Err(TooFar)
@@ -103,4 +106,15 @@ Utils :: [].{
 
 	expect to_octal_str(123) == "173"
 
+	find_first : Iter(a), (a -> Bool) -> Try(a, [NotFound])
+	find_first = |iter, pred| {
+		var $iter = iter
+		while True {
+			$iter = match $iter.next() {
+				One({ item, rest }) => if (pred(item)) return Ok(item) else rest
+				Skip({ rest }) => rest
+				Done => return Err(NotFound)
+			}
+		}
+	}
 }
